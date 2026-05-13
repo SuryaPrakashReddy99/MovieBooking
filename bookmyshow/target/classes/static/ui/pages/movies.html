@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movies - BookMyShow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/movies.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div id="navbar-container"></div>
+
+  <!-- ── Page Header ───────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="container">
+      <h1>🎬 Movies</h1>
+      <p>Browse all available movies and book your tickets</p>
+    </div>
+  </div>
+
+  <!-- ── Filter Bar ────────────────────────────────────────── -->
+  <div class="filter-bar">
+    <div class="container">
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="Search movies..."
+        />
+      </div>
+
+      <select id="genre-filter" class="filter-select">
+        <option value="">All Genres</option>
+        <option value="action">Action</option>
+        <option value="comedy">Comedy</option>
+        <option value="drama">Drama</option>
+        <option value="horror">Horror</option>
+        <option value="romance">Romance</option>
+        <option value="sci-fi">Sci-Fi</option>
+        <option value="thriller">Thriller</option>
+        <option value="animation">Animation</option>
+        <option value="documentary">Documentary</option>
+      </select>
+
+      <select id="lang-filter" class="filter-select">
+        <option value="">All Languages</option>
+        <option value="english">English</option>
+        <option value="hindi">Hindi</option>
+        <option value="tamil">Tamil</option>
+        <option value="telugu">Telugu</option>
+        <option value="malayalam">Malayalam</option>
+      </select>
+
+      <span class="filter-count" id="filter-count"></span>
+    </div>
+  </div>
+
+  <!-- ── Movies Grid ───────────────────────────────────────── -->
+  <div class="movies-section">
+    <div class="container">
+      <div id="movies-grid" class="movies-grid">
+        <div class="no-results"><p>Loading movies...</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Footer ────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="../index.html" class="nav-logo">🎬 BookMyShow</a>
+        <p>Your one-stop destination for movie ticket booking.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="theatres.html">Theatres</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 BookMyShow. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/movies.js"></script>
+  <script>
+    // Override renderMovies to also update count and handle URL search param
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check for search param from hero
+      const params = new URLSearchParams(window.location.search);
+      const searchQ = params.get('search');
+      if (searchQ) {
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+          searchInput.value = searchQ;
+          // Trigger filter after movies load
+          setTimeout(() => {
+            searchInput.dispatchEvent(new Event('input'));
+          }, 500);
+        }
+      }
+    });
+
+    // Patch renderMovies to update count
+    const _origRender = window.renderMovies;
+    // We'll hook into the movies.js renderMovies via a MutationObserver on the grid
+    const observer = new MutationObserver(() => {
+      const grid  = document.getElementById('movies-grid');
+      const count = document.getElementById('filter-count');
+      if (grid && count) {
+        const cards = grid.querySelectorAll('.movie-card');
+        count.textContent = cards.length > 0 ? `${cards.length} movie${cards.length !== 1 ? 's' : ''} found` : '';
+      }
+    });
+    const grid = document.getElementById('movies-grid');
+    if (grid) observer.observe(grid, { childList: true });
+  </script>
+
+</body>
+</html>

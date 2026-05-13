@@ -1,0 +1,12 @@
+# Render Blueprint: https://render.com/docs/infrastructure-as-code
+# Push this repo to GitHub/GitLab, connect Render, and use "Apply Blueprint"
+# or create a Web Service manually with the Dockerfile in this directory.
+
+services:
+  - type: web
+    name: bookmyshow
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/movies

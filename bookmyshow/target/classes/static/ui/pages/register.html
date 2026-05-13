@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register - BookMyShow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/login.css" />
+</head>
+<body class="auth-page">
+
+  <!-- ── Auth Card ─────────────────────────────────────────── -->
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <a href="../index.html">🎬 BookMyShow</a>
+    </div>
+
+    <h1 class="auth-title">Create Account</h1>
+    <p class="auth-subtitle">Join BookMyShow and start booking tickets today</p>
+
+    <form id="register-form" class="auth-form" novalidate>
+
+      <!-- Username -->
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="form-input"
+          placeholder="Choose a username (min 3 chars)"
+          autocomplete="username"
+          required
+          minlength="3"
+        />
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-input"
+            placeholder="Create a password (min 6 chars)"
+            autocomplete="new-password"
+            required
+            minlength="6"
+          />
+          <button type="button" class="toggle-password" id="toggle-password" title="Show/hide password">👁️</button>
+        </div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="form-group">
+        <label class="form-label" for="confirm-password">Confirm Password</label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="confirm-password"
+            name="confirm-password"
+            class="form-input"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+            required
+          />
+          <button type="button" class="toggle-password" id="toggle-confirm" title="Show/hide password">👁️</button>
+        </div>
+        <span id="password-match"></span>
+      </div>
+
+      <!-- Role -->
+      <div class="form-group">
+        <label class="form-label" for="role">Account Type</label>
+        <select id="role" name="role" class="role-select">
+          <option value="USER">👤 User (Book tickets)</option>
+          <option value="ADMIN">🛡️ Admin (Manage content)</option>
+        </select>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="auth-submit" id="register-btn">Create Account</button>
+
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="login.html">Login here</a>
+    </div>
+
+    <div class="auth-footer" style="margin-top:0.5rem;">
+      <a href="../index.html">← Back to Home</a>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/register.js"></script>
+
+</body>
+</html>

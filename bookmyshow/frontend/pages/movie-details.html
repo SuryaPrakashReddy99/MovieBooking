@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Details - BookMyShow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/movies.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div id="navbar-container"></div>
+
+  <!-- ── Movie Detail Content ──────────────────────────────── -->
+  <div class="movie-detail-page">
+    <div class="container">
+
+      <!-- Breadcrumb -->
+      <nav style="margin-bottom:1.5rem; font-size:0.88rem; color:var(--text-muted);">
+        <a href="../index.html" style="color:var(--text-muted);">Home</a>
+        <span style="margin:0 0.5rem;">›</span>
+        <a href="movies.html" style="color:var(--text-muted);">Movies</a>
+        <span style="margin:0 0.5rem;">›</span>
+        <span id="breadcrumb-title" style="color:var(--text);">Loading...</span>
+      </nav>
+
+      <!-- Movie Hero -->
+      <div class="movie-detail-hero" id="movie-hero">
+        <div style="text-align:center; padding:3rem; color:var(--text-muted);">Loading movie details...</div>
+      </div>
+
+      <!-- Shows Section -->
+      <div class="shows-section" id="shows-section" style="display:none;">
+        <h2>🎭 Select a Show</h2>
+        <div class="shows-list" id="shows-list">
+          <div class="no-shows">Loading shows...</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Footer ────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="../index.html" class="nav-logo">🎬 BookMyShow</a>
+        <p>Your one-stop destination for movie ticket booking.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="movies.html">Movies</a></li>
+          <li><a href="theatres.html">Theatres</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 BookMyShow. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const movieId = new URLSearchParams(window.location.search).get('id');
+
+      if (!movieId) {
+        document.getElementById('movie-hero').innerHTML =
+          `<div class="no-results"><p>No movie selected. <a href="movies.html">Browse movies</a></p></div>`;
+        return;
+      }
+
+      showSpinner();
+
+      try {
+        // Load movie details
+        const movie = await getMovieById(movieId);
+        renderMovieDetail(movie);
+
+        // Load shows for this movie
+        const shows = await getShowsByMovie(movieId);
+        renderShows(shows);
+
+      } catch (err) {
+        showToast('Failed to load movie: ' + err.message, 'error');
+        document.getElementById('movie-hero').innerHTML =
+          `<div class="no-results"><p>Could not load movie details. <a href="movies.html">Go back</a></p></div>`;
+      } finally {
+        hideSpinner();
+      }
+    });
+
+    function renderMovieDetail(movie) {
+      // Update page title and breadcrumb
+      document.title = `${movie.title} - BookMyShow`;
+      document.getElementById('breadcrumb-title').textContent = movie.title;
+
+      const colors = ['#1a1a4e','#2d1b69','#0d3b66','#1b4332','#3d0000','#1a0533','#0a3d62','#2c003e'];
+      const ci = (movie.title || '').charCodeAt(0) % colors.length;
+      const bg = colors[ci];
+      const initials = (movie.title || 'M').substring(0, 2).toUpperCase();
+
+      const duration = movie.durationMinutes
+        ? `${Math.floor(movie.durationMinutes / 60)}h ${movie.durationMinutes % 60}m`
+        : 'N/A';
+
+      const rating = `8.${(movie.id % 9) + 1}`;
+
+      document.getElementById('movie-hero').innerHTML = `
+        <div class="movie-detail-poster" style="background:${bg};">
+          <span class="poster-initials">${initials}</span>
+        </div>
+        <div class="movie-detail-info">
+          <h1 class="movie-detail-title">${movie.title || 'Untitled'}</h1>
+          <div class="movie-detail-meta">
+            <span class="meta-tag rating">⭐ ${rating}/10</span>
+            <span class="meta-tag genre">🎭 ${movie.genre || 'General'}</span>
+            <span class="meta-tag">⏱ ${duration}</span>
+            <span class="meta-tag">🎬 Now Showing</span>
+          </div>
+          <p class="movie-detail-desc">${movie.description || 'No description available for this movie.'}</p>
+          <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:0.5rem;">
+            <a href="#shows-section" class="btn btn-primary btn-lg" onclick="document.getElementById('shows-section').scrollIntoView({behavior:'smooth'}); return false;">
+              🎟️ Book Tickets
+            </a>
+            <a href="movies.html" class="btn btn-secondary">← Back to Movies</a>
+          </div>
+        </div>`;
+
+      document.getElementById('shows-section').style.display = 'block';
+    }
+
+    function renderShows(shows) {
+      const list = document.getElementById('shows-list');
+
+      if (!shows || shows.length === 0) {
+        list.innerHTML = `<div class="no-shows">
+          <p>😔 No shows available for this movie right now.</p>
+          <p style="margin-top:0.5rem; font-size:0.85rem;">Check back later or browse other movies.</p>
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = shows.map(show => {
+        const theatreName = show.theatre ? show.theatre.name : 'Unknown Theatre';
+        const theatreAddr = show.theatre ? (show.theatre.address || '') : '';
+        const startTime   = formatDate(show.startTime);
+        const endTime     = formatDate(show.endTime);
+        const avail       = show.availableSeats !== undefined ? show.availableSeats : '?';
+        const availColor  = avail > 10 ? 'var(--success)' : avail > 0 ? 'var(--warning)' : 'var(--primary)';
+
+        return `
+          <div class="show-card">
+            <div class="show-card-info">
+              <span class="show-theatre-name">🏛️ ${theatreName}</span>
+              ${theatreAddr ? `<span class="show-time">📍 ${theatreAddr}</span>` : ''}
+              <span class="show-time">🕐 ${startTime}</span>
+              <span class="show-time">🏁 Ends: ${endTime}</span>
+              <span class="show-seats" style="color:${availColor};">💺 ${avail} seats available</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem;">
+              <span class="show-price">₹200</span>
+              ${avail > 0
+                ? `<a href="booking.html?showId=${show.id}" class="btn btn-primary">Book Now →</a>`
+                : `<button class="btn btn-secondary" disabled>Sold Out</button>`
+              }
+            </div>
+          </div>`;
+      }).join('');
+    }
+  </script>
+
+</body>
+</html>

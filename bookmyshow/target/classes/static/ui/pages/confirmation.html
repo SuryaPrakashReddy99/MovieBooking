@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking Confirmed - BookMyShow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/booking.css" />
+  <style>
+    /* ── Ticket card ──────────────────────────────────────── */
+    .ticket-wrapper {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    /* Red header strip */
+    .ticket-header {
+      background: linear-gradient(135deg, var(--primary) 0%, #8b0000 100%);
+      padding: 1.2rem 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .ticket-header-left { display: flex; flex-direction: column; gap: 0.2rem; }
+    .ticket-brand { font-size: 1.1rem; font-weight: 900; color: #fff; letter-spacing: -0.3px; }
+    .ticket-status { font-size: 0.78rem; color: rgba(255,255,255,0.8); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+    .ticket-qr {
+      width: 64px;
+      height: 64px;
+      background: #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      flex-shrink: 0;
+    }
+
+    /* Ticket body */
+    .ticket-body {
+      padding: 1.5rem 1.8rem;
+    }
+
+    .ticket-movie-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .ticket-genre-badge {
+      display: inline-block;
+      background: rgba(229,9,20,0.15);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+      border: 1px solid rgba(229,9,20,0.3);
+      margin-bottom: 1.2rem;
+    }
+
+    /* Dashed divider (ticket tear line) */
+    .ticket-tear {
+      border: none;
+      border-top: 2px dashed var(--border);
+      margin: 1rem 0;
+      position: relative;
+    }
+    .ticket-tear::before,
+    .ticket-tear::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      background: var(--dark);
+      border-radius: 50%;
+    }
+    .ticket-tear::before { left: -28px; }
+    .ticket-tear::after  { right: -28px; }
+
+    /* Info grid */
+    .ticket-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .ticket-info-item { display: flex; flex-direction: column; gap: 0.2rem; }
+    .ticket-info-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+    .ticket-info-value { font-size: 0.95rem; color: var(--text); font-weight: 700; }
+    .ticket-info-value.highlight { color: var(--secondary); font-size: 1.05rem; }
+    .ticket-info-value.ref { font-family: 'Courier New', monospace; color: var(--primary); font-size: 0.9rem; }
+
+    /* Seats row */
+    .ticket-seats-row {
+      background: var(--dark-3);
+      border-radius: var(--radius);
+      padding: 0.8rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .ticket-seats-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; margin-bottom: 0.4rem; }
+    .ticket-seats-tags  { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .seat-tag-pill {
+      background: rgba(229,9,20,0.15);
+      color: var(--primary);
+      border: 1px solid rgba(229,9,20,0.3);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* Amount footer */
+    .ticket-footer {
+      background: var(--dark-3);
+      padding: 1rem 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+    }
+    .ticket-amount-label { font-size: 0.82rem; color: var(--text-muted); }
+    .ticket-amount-value { font-size: 1.4rem; font-weight: 900; color: var(--success); }
+
+    /* Action buttons */
+    .confirmation-actions {
+      display: flex;
+      gap: 0.8rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    /* Download progress */
+    #download-btn.loading { opacity: 0.7; pointer-events: none; }
+
+    @media (max-width: 480px) {
+      .ticket-info-grid { grid-template-columns: 1fr; }
+      .ticket-header { flex-direction: column; align-items: flex-start; }
+      .ticket-body { padding: 1.2rem; }
+      .ticket-footer { flex-direction: column; gap: 0.3rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div id="navbar-container"></div>
+
+  <!-- ── Confirmation Page ─────────────────────────────────── -->
+  <div class="confirmation-page" style="align-items:flex-start; padding-top:2rem;">
+    <div style="width:100%; max-width:560px;">
+
+      <!-- Success banner -->
+      <div style="text-align:center; margin-bottom:1.5rem;">
+        <div class="checkmark-circle" style="margin:0 auto 1rem;">✅</div>
+        <h2 style="font-size:1.8rem; font-weight:900; color:var(--success); margin-bottom:0.3rem;">Booking Confirmed!</h2>
+        <p style="color:var(--text-muted);">Your tickets are ready. Enjoy the movie! 🍿</p>
+      </div>
+
+      <!-- Ticket card (this gets rendered by JS) -->
+      <div id="ticket-card"></div>
+
+      <!-- Action buttons -->
+      <div class="confirmation-actions">
+        <button class="btn btn-primary btn-lg" id="download-btn" onclick="downloadTicket()">
+          📥 Download Ticket (PNG)
+        </button>
+        <a href="../index.html" class="btn btn-secondary">🏠 Home</a>
+        <a href="movies.html"   class="btn btn-outline">🎬 Book More</a>
+      </div>
+
+      <p style="text-align:center; margin-top:1rem; font-size:0.78rem; color:var(--text-muted);">
+        Booking reference saved. Screenshot or download for your records.
+      </p>
+    </div>
+  </div>
+
+  <!-- Hidden canvas used for PNG download -->
+  <canvas id="ticket-canvas" style="display:none;"></canvas>
+
+  <!-- ── Footer ────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="../index.html" class="nav-logo">🎬 BookMyShow</a>
+        <p>Your one-stop destination for movie ticket booking.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 BookMyShow. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    /* ── Globals ───────────────────────────────────────────── */
+    let confirmData = null;
+
+    /* ── Boot ──────────────────────────────────────────────── */
+    document.addEventListener('DOMContentLoaded', () => {
+      const raw  = sessionStorage.getItem('confirmationData');
+      const card = document.getElementById('ticket-card');
+
+      if (!raw) {
+        card.innerHTML = `
+          <div style="text-align:center; padding:2rem; color:var(--text-muted);">
+            <p style="font-size:2rem; margin-bottom:0.5rem;">❓</p>
+            <p>No booking data found.</p>
+            <a href="movies.html" class="btn btn-primary" style="margin-top:1rem;">Browse Movies</a>
+          </div>`;
+        document.getElementById('download-btn').style.display = 'none';
+        return;
+      }
+
+      confirmData = JSON.parse(raw);
+      renderTicket(confirmData);
+      sessionStorage.removeItem('confirmationData');
+    });
+
+    /* ── Render ticket card ────────────────────────────────── */
+    function renderTicket(data) {
+      const card        = document.getElementById('ticket-card');
+      const show        = data.showDetails || {};
+      const movieTitle  = show.movie   ? show.movie.title   : 'N/A';
+      const movieGenre  = show.movie   ? (show.movie.genre  || 'General') : 'General';
+      const theatreName = show.theatre ? show.theatre.name  : 'N/A';
+      const theatreAddr = show.theatre ? (show.theatre.address || '') : '';
+      const startTime   = formatDate(show.startTime);
+      const seats       = (data.selectedSeats || []).sort();
+      const paidAt      = formatDate(data.paidAt);
+
+      const seatTags = seats.map(s =>
+        `<span class="seat-tag-pill">${s}</span>`
+      ).join('') || '<span style="color:var(--text-muted);">N/A</span>';
+
+      card.innerHTML = `
+        <div class="ticket-wrapper" id="printable-ticket">
+
+          <!-- Header -->
+          <div class="ticket-header">
+            <div class="ticket-header-left">
+              <span class="ticket-brand">🎬 BookMyShow</span>
+              <span class="ticket-status">✅ Booking Confirmed</span>
+            </div>
+            <div class="ticket-qr">🎟️</div>
+          </div>
+
+          <!-- Body -->
+          <div class="ticket-body">
+            <h2 class="ticket-movie-title">${movieTitle}</h2>
+            <span class="ticket-genre-badge">${movieGenre}</span>
+
+            <div class="ticket-info-grid">
+              <div class="ticket-info-item">
+                <span class="ticket-info-label">Booking ID</span>
+                <span class="ticket-info-value ref">#${data.bookingId || 'N/A'}</span>
+              </div>
+              <div class="ticket-info-item">
+                <span class="ticket-info-label">Booking Ref</span>
+                <span class="ticket-info-value ref">${data.bookingRef || 'N/A'}</span>
+              </div>
+              <div class="ticket-info-item">
+                <span class="ticket-info-label">🏛️ Theatre</span>
+                <span class="ticket-info-value">${theatreName}</span>
+              </div>
+              <div class="ticket-info-item">
+                <span class="ticket-info-label">📍 Address</span>
+                <span class="ticket-info-value">${theatreAddr || 'N/A'}</span>
+              </div>
+              <div class="ticket-info-item">
+                <span class="ticket-info-label">🕐 Show Time</span>
+                <span class="ticket-info-value">${startTime}</span>
+              </div>
+              <div class="ticket-info-item">
+                <span class="ticket-info-label">🎟️ Seat Count</span>
+                <span class="ticket-info-value highlight">${data.seatCount || 0} seat(s)</span>
+              </div>
+              <div class="ticket-info-item">
+                <span class="ticket-info-label">📅 Booked At</span>
+                <span class="ticket-info-value">${paidAt}</span>
+              </div>
+              <div class="ticket-info-item">
+                <span class="ticket-info-label">👤 User</span>
+                <span class="ticket-info-value">${(getUser() || {}).username || 'Guest'}</span>
+              </div>
+            </div>
+
+            <!-- Tear line -->
+            <hr class="ticket-tear" />
+
+            <!-- Seats -->
+            <div class="ticket-seats-row">
+              <div class="ticket-seats-label">💺 Selected Seats</div>
+              <div class="ticket-seats-tags">${seatTags}</div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="ticket-footer">
+            <span class="ticket-amount-label">Total Amount Paid</span>
+            <span class="ticket-amount-value">₹${data.totalAmount || 0}</span>
+          </div>
+
+        </div>`;
+    }
+
+    /* ── Canvas-based PNG download ─────────────────────────── */
+    function downloadTicket() {
+      if (!confirmData) {
+        showToast('No ticket data available.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('download-btn');
+      btn.classList.add('loading');
+      btn.textContent = '⏳ Generating...';
+
+      // Small delay so the UI updates before canvas work
+      setTimeout(() => {
+        try {
+          const canvas = buildTicketCanvas(confirmData);
+          const link   = document.createElement('a');
+          link.download = `BookMyShow_Ticket_${confirmData.bookingRef || confirmData.bookingId || 'ticket'}.png`;
+          link.href     = canvas.toDataURL('image/png');
+          link.click();
+          showToast('Ticket downloaded successfully! 🎟️', 'success');
+        } catch (err) {
+          showToast('Download failed: ' + err.message, 'error');
+          console.error(err);
+        } finally {
+          btn.classList.remove('loading');
+          btn.innerHTML = '📥 Download Ticket (PNG)';
+        }
+      }, 100);
+    }
+
+    /* ── Build ticket on Canvas ────────────────────────────── */
+    function buildTicketCanvas(data) {
+      const canvas = document.getElementById('ticket-canvas');
+      const W = 600, H = 420;
+      canvas.width  = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const show        = data.showDetails || {};
+      const movieTitle  = show.movie   ? show.movie.title   : 'N/A';
+      const theatreName = show.theatre ? show.theatre.name  : 'N/A';
+      const startTime   = formatDate(show.startTime);
+      const seats       = (data.selectedSeats || []).sort().join(', ') || 'N/A';
+      const paidAt      = formatDate(data.paidAt);
+      const username    = (getUser() || {}).username || 'Guest';
+
+      /* ── Background ── */
+      ctx.fillStyle = '#1a1a2e';
+      roundRect(ctx, 0, 0, W, H, 16);
+      ctx.fill();
+
+      /* ── Red header strip ── */
+      const grad = ctx.createLinearGradient(0, 0, W, 0);
+      grad.addColorStop(0, '#e50914');
+      grad.addColorStop(1, '#8b0000');
+      ctx.fillStyle = grad;
+      roundRect(ctx, 0, 0, W, 80, { tl: 16, tr: 16, br: 0, bl: 0 });
+      ctx.fill();
+
+      /* ── Brand ── */
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px Segoe UI, sans-serif';
+      ctx.fillText('🎬 BookMyShow', 24, 34);
+      ctx.font = '600 12px Segoe UI, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fillText('✅  BOOKING CONFIRMED', 24, 58);
+
+      /* ── QR placeholder ── */
+      ctx.fillStyle = '#ffffff';
+      roundRect(ctx, W - 88, 10, 68, 60, 8);
+      ctx.fill();
+      ctx.fillStyle = '#1a1a2e';
+      ctx.font = '32px sans-serif';
+      ctx.fillText('🎟', W - 76, 56);
+
+      /* ── Movie title ── */
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 20px Segoe UI, sans-serif';
+      ctx.fillText(truncate(movieTitle, 36), 24, 112);
+
+      /* ── Dashed tear line ── */
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#333';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(24, 130);
+      ctx.lineTo(W - 24, 130);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      /* ── Info grid ── */
+      const col1x = 24, col2x = 310;
+      const rows = [
+        ['Booking ID',   `#${data.bookingId || 'N/A'}`,   col1x, 160],
+        ['Booking Ref',  data.bookingRef || 'N/A',         col2x, 160],
+        ['Theatre',      truncate(theatreName, 22),        col1x, 200],
+        ['Show Time',    truncate(startTime, 22),          col2x, 200],
+        ['Seats',        truncate(seats, 22),              col1x, 240],
+        ['Seat Count',   `${data.seatCount || 0} seat(s)`,col2x, 240],
+        ['Booked At',    truncate(paidAt, 22),             col1x, 280],
+        ['User',         username,                         col2x, 280],
+      ];
+
+      rows.forEach(([label, value, x, y]) => {
+        ctx.fillStyle = '#888';
+        ctx.font = '600 10px Segoe UI, sans-serif';
+        ctx.fillText(label.toUpperCase(), x, y - 14);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '600 13px Segoe UI, sans-serif';
+        ctx.fillText(value, x, y);
+      });
+
+      /* ── Bottom strip ── */
+      ctx.fillStyle = '#0f0f1a';
+      roundRect(ctx, 0, H - 60, W, 60, { tl: 0, tr: 0, br: 16, bl: 16 });
+      ctx.fill();
+
+      ctx.fillStyle = '#888';
+      ctx.font = '600 11px Segoe UI, sans-serif';
+      ctx.fillText('TOTAL AMOUNT PAID', 24, H - 32);
+      ctx.fillStyle = '#4caf50';
+      ctx.font = 'bold 22px Segoe UI, sans-serif';
+      ctx.fillText(`₹${data.totalAmount || 0}`, 24, H - 12);
+
+      ctx.fillStyle = '#555';
+      ctx.font = '11px Segoe UI, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('bookmyshow.app', W - 24, H - 12);
+      ctx.textAlign = 'left';
+
+      return canvas;
+    }
+
+    /* ── Canvas helpers ────────────────────────────────────── */
+    function roundRect(ctx, x, y, w, h, r) {
+      if (typeof r === 'number') r = { tl: r, tr: r, br: r, bl: r };
+      ctx.beginPath();
+      ctx.moveTo(x + r.tl, y);
+      ctx.lineTo(x + w - r.tr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r.tr);
+      ctx.lineTo(x + w, y + h - r.br);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r.br, y + h);
+      ctx.lineTo(x + r.bl, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r.bl);
+      ctx.lineTo(x, y + r.tl);
+      ctx.quadraticCurveTo(x, y, x + r.tl, y);
+      ctx.closePath();
+    }
+
+    function truncate(str, max) {
+      if (!str) return 'N/A';
+      return str.length > max ? str.substring(0, max - 1) + '…' : str;
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - BookMyShow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div id="navbar-container"></div>
+
+  <!-- ── Admin Layout ──────────────────────────────────────── -->
+  <div class="admin-page">
+
+    <!-- ── Sidebar ─────────────────────────────────────────── -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <h2>Admin Panel</h2>
+      </div>
+      <ul class="sidebar-nav">
+        <li>
+          <button class="sidebar-link active" onclick="switchTab('dashboard')">
+            <span class="sidebar-icon">📊</span> Dashboard
+          </button>
+        </li>
+        <li>
+          <button class="sidebar-link" onclick="switchTab('movies')">
+            <span class="sidebar-icon">🎬</span> Movies
+          </button>
+        </li>
+        <li>
+          <button class="sidebar-link" onclick="switchTab('theatres')">
+            <span class="sidebar-icon">🏛️</span> Theatres
+          </button>
+        </li>
+        <li>
+          <button class="sidebar-link" onclick="switchTab('shows')">
+            <span class="sidebar-icon">🎭</span> Shows
+          </button>
+        </li>
+        <li>
+          <button class="sidebar-link" onclick="switchTab('bookings')">
+            <span class="sidebar-icon">🎟️</span> Bookings
+          </button>
+        </li>
+        <li>
+          <button class="sidebar-link" onclick="switchTab('users')">
+            <span class="sidebar-icon">👥</span> Users
+          </button>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- ── Main Content ─────────────────────────────────────── -->
+    <main class="admin-content">
+
+      <!-- ── Dashboard Tab ──────────────────────────────────── -->
+      <div class="admin-tab active" id="tab-dashboard">
+        <div class="tab-header">
+          <h2>📊 Dashboard</h2>
+          <button class="btn btn-secondary btn-sm" onclick="loadDashboard()">🔄 Refresh</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon movies">🎬</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-movies">—</span>
+              <span class="stat-label">Total Movies</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon theatres">🏛️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-theatres">—</span>
+              <span class="stat-label">Total Theatres</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon bookings">🎟️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-bookings">—</span>
+              <span class="stat-label">Total Bookings</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon users">👥</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-users">—</span>
+              <span class="stat-label">Total Users</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:1rem;">
+          <h3 style="margin-bottom:1rem;">Quick Actions</h3>
+          <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="switchTab('movies'); openMovieModal()">+ Add Movie</button>
+            <button class="btn btn-primary" onclick="switchTab('theatres'); openTheatreModal()">+ Add Theatre</button>
+            <button class="btn btn-primary" onclick="switchTab('shows'); openShowModal()">+ Add Show</button>
+            <button class="btn btn-secondary" onclick="switchTab('bookings')">View Bookings</button>
+            <button class="btn btn-secondary" onclick="switchTab('users')">Manage Users</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Movies Tab ─────────────────────────────────────── -->
+      <div class="admin-tab" id="tab-movies">
+        <div class="tab-header">
+          <h2>🎬 Movies</h2>
+          <button class="btn btn-primary" onclick="openMovieModal()">+ Add Movie</button>
+        </div>
+
+        <div class="table-container">
+          <div class="table-toolbar">
+            <h3>All Movies</h3>
+            <input type="text" class="table-search" id="movie-search" placeholder="Search movies..." oninput="filterTable('movies-table', this.value)" />
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="movies-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Genre</th>
+                  <th>Duration</th>
+                  <th>Description</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="movies-tbody">
+                <tr><td colspan="6" class="table-empty">Loading movies...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Theatres Tab ───────────────────────────────────── -->
+      <div class="admin-tab" id="tab-theatres">
+        <div class="tab-header">
+          <h2>🏛️ Theatres</h2>
+          <button class="btn btn-primary" onclick="openTheatreModal()">+ Add Theatre</button>
+        </div>
+
+        <div class="table-container">
+          <div class="table-toolbar">
+            <h3>All Theatres</h3>
+            <input type="text" class="table-search" id="theatre-search" placeholder="Search theatres..." oninput="filterTable('theatres-table', this.value)" />
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="theatres-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Address</th>
+                  <th>Total Seats</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="theatres-tbody">
+                <tr><td colspan="5" class="table-empty">Loading theatres...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Shows Tab ──────────────────────────────────────── -->
+      <div class="admin-tab" id="tab-shows">
+        <div class="tab-header">
+          <h2>🎭 Shows</h2>
+          <button class="btn btn-primary" onclick="openShowModal()">+ Add Show</button>
+        </div>
+
+        <div class="table-container">
+          <div class="table-toolbar">
+            <h3>All Shows</h3>
+            <input type="text" class="table-search" id="show-search" placeholder="Search shows..." oninput="filterTable('shows-table', this.value)" />
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="shows-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Movie</th>
+                  <th>Theatre</th>
+                  <th>Start Time</th>
+                  <th>End Time</th>
+                  <th>Available Seats</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="shows-tbody">
+                <tr><td colspan="7" class="table-empty">Loading shows...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Bookings Tab ───────────────────────────────────── -->
+      <div class="admin-tab" id="tab-bookings">
+        <div class="tab-header">
+          <h2>🎟️ Bookings</h2>
+          <button class="btn btn-secondary btn-sm" onclick="loadBookingsTable()">🔄 Refresh</button>
+        </div>
+
+        <div class="table-container">
+          <div class="table-toolbar">
+            <h3>All Bookings</h3>
+            <input type="text" class="table-search" placeholder="Search bookings..." oninput="filterTable('bookings-table', this.value)" />
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="bookings-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Booking Ref</th>
+                  <th>Show ID</th>
+                  <th>User ID</th>
+                  <th>Seat Count</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-tbody">
+                <tr><td colspan="6" class="table-empty">Loading bookings...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Users Tab ──────────────────────────────────────── -->
+      <div class="admin-tab" id="tab-users">
+        <div class="tab-header">
+          <h2>👥 Users</h2>
+          <button class="btn btn-secondary btn-sm" onclick="loadUsersTable()">🔄 Refresh</button>
+        </div>
+
+        <div class="table-container">
+          <div class="table-toolbar">
+            <h3>All Users</h3>
+            <input type="text" class="table-search" placeholder="Search users..." oninput="filterTable('users-table', this.value)" />
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="users-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody">
+                <tr><td colspan="4" class="table-empty">Loading users...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       MODALS
+  ══════════════════════════════════════════════════════════ -->
+
+  <!-- Movie Modal -->
+  <div class="modal-overlay admin-modal" id="movie-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="movie-modal-title">Add Movie</h3>
+        <button class="modal-close" onclick="closeModal('movie-modal')">×</button>
+      </div>
+      <form class="modal-form" id="movie-form" onsubmit="saveMovie(event)">
+        <input type="hidden" id="movie-id" />
+        <div class="form-group">
+          <label class="form-label">Title *</label>
+          <input type="text" id="movie-title" class="form-input" placeholder="Movie title" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Genre</label>
+          <input type="text" id="movie-genre" class="form-input" placeholder="e.g. Action, Drama" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duration (minutes)</label>
+          <input type="number" id="movie-duration" class="form-input" placeholder="e.g. 120" min="1" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="movie-description" class="form-input" placeholder="Movie description..." rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Poster Image URL</label>
+          <input type="url" id="movie-image" class="form-input" placeholder="https://image.tmdb.org/t/p/w500/..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Language</label>
+          <select id="movie-language" class="form-input">
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Tamil">Tamil</option>
+            <option value="Telugu">Telugu</option>
+            <option value="Kannada">Kannada</option>
+            <option value="Malayalam">Malayalam</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rating (e.g. 8.5)</label>
+          <input type="text" id="movie-rating" class="form-input" placeholder="e.g. 8.5" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('movie-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="movie-save-btn">Save Movie</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Show Modal -->
+  <div class="modal-overlay admin-modal" id="show-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="show-modal-title">Add Show</h3>
+        <button class="modal-close" onclick="closeModal('show-modal')">×</button>
+      </div>
+      <form class="modal-form" id="show-form" onsubmit="saveShow(event)">
+        <input type="hidden" id="show-id" />
+
+        <div class="form-group">
+          <label class="form-label">Movie *</label>
+          <select id="show-movie-id" class="form-input" required>
+            <option value="">— Select Movie —</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Theatre *</label>
+          <select id="show-theatre-id" class="form-input" required>
+            <option value="">— Select Theatre —</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Start Time *</label>
+          <input type="datetime-local" id="show-start-time" class="form-input" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">End Time *</label>
+          <input type="datetime-local" id="show-end-time" class="form-input" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Available Seats *</label>
+          <input type="number" id="show-seats" class="form-input" placeholder="e.g. 100" min="1" required />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('show-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="show-save-btn">Save Show</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Theatre Modal -->
+  <div class="modal-overlay admin-modal" id="theatre-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="theatre-modal-title">Add Theatre</h3>
+        <button class="modal-close" onclick="closeModal('theatre-modal')">×</button>
+      </div>
+      <form class="modal-form" id="theatre-form" onsubmit="saveTheatre(event)">
+        <input type="hidden" id="theatre-id" />
+        <div class="form-group">
+          <label class="form-label">Name *</label>
+          <input type="text" id="theatre-name" class="form-input" placeholder="Theatre name" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address</label>
+          <input type="text" id="theatre-address" class="form-input" placeholder="Full address" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Seats</label>
+          <input type="number" id="theatre-seats" class="form-input" placeholder="e.g. 200" min="1" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('theatre-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="theatre-save-btn">Save Theatre</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal" style="max-width:380px; text-align:center;">
+      <div style="font-size:3rem; margin-bottom:1rem;">⚠️</div>
+      <h3 style="margin-bottom:0.5rem;">Confirm Delete</h3>
+      <p id="confirm-msg" style="color:var(--text-muted); margin-bottom:1.5rem;">Are you sure you want to delete this item?</p>
+      <div style="display:flex; gap:1rem; justify-content:center;">
+        <button class="btn btn-secondary" onclick="closeModal('confirm-modal')">Cancel</button>
+        <button class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    // ── Auth Guard ────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      redirectIfNotAdmin();
+      loadDashboard();
+      loadMoviesTable();
+    });
+
+    // ── Tab Switching ─────────────────────────────────────────
+    function switchTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+
+      // Show selected tab
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+
+      // Highlight sidebar link
+      const links = document.querySelectorAll('.sidebar-link');
+      links.forEach(l => {
+        if (l.textContent.toLowerCase().includes(tabName)) l.classList.add('active');
+      });
+
+      // Load data for the tab
+      if (tabName === 'dashboard') loadDashboard();
+      if (tabName === 'movies')    loadMoviesTable();
+      if (tabName === 'theatres')  loadTheatresTable();
+      if (tabName === 'shows')     loadShowsTable();
+      if (tabName === 'bookings')  loadBookingsTable();
+      if (tabName === 'users')     loadUsersTable();
+    }
+
+    // ── Shows CRUD ────────────────────────────────────────────
+    async function loadShowsTable() {
+      const tbody = document.getElementById('shows-tbody');
+      tbody.innerHTML = '<tr><td colspan="7" class="table-empty">Loading...</td></tr>';
+      try {
+        const shows = await getAllShows();
+        if (!shows || shows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No shows found. Click "+ Add Show" to create one.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = shows.map(s => {
+          const movieName   = s.movie   ? s.movie.title   : '—';
+          const theatreName = s.theatre ? s.theatre.name  : '—';
+          const start = s.startTime ? new Date(s.startTime).toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' }) : '—';
+          const end   = s.endTime   ? new Date(s.endTime).toLocaleString('en-IN',   { dateStyle:'medium', timeStyle:'short' }) : '—';
+          return `
+            <tr>
+              <td class="text-muted">${s.id}</td>
+              <td><strong>${movieName}</strong></td>
+              <td>${theatreName}</td>
+              <td class="text-muted">${start}</td>
+              <td class="text-muted">${end}</td>
+              <td>${s.availableSeats !== undefined ? s.availableSeats : '—'}</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-delete" onclick="confirmDelete('show', ${s.id}, 'Show #${s.id}')">🗑️ Delete</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="table-empty">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    async function openShowModal() {
+      // Populate movie and theatre dropdowns
+      const movieSel   = document.getElementById('show-movie-id');
+      const theatreSel = document.getElementById('show-theatre-id');
+
+      movieSel.innerHTML   = '<option value="">— Loading movies… —</option>';
+      theatreSel.innerHTML = '<option value="">— Loading theatres… —</option>';
+
+      try {
+        const [movies, theatres] = await Promise.all([getMovies(), getTheatres()]);
+        movieSel.innerHTML = '<option value="">— Select Movie —</option>' +
+          (movies || []).map(m => `<option value="${m.id}">${m.title}</option>`).join('');
+        theatreSel.innerHTML = '<option value="">— Select Theatre —</option>' +
+          (theatres || []).map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      } catch (err) {
+        movieSel.innerHTML   = '<option value="">Failed to load movies</option>';
+        theatreSel.innerHTML = '<option value="">Failed to load theatres</option>';
+      }
+
+      // Reset form
+      document.getElementById('show-id').value         = '';
+      document.getElementById('show-start-time').value = '';
+      document.getElementById('show-end-time').value   = '';
+      document.getElementById('show-seats').value      = '';
+      document.getElementById('show-modal-title').textContent = 'Add Show';
+      document.getElementById('show-save-btn').textContent    = 'Save Show';
+      document.getElementById('show-modal').classList.add('open');
+    }
+
+    async function saveShow(e) {
+      e.preventDefault();
+      const movieId   = document.getElementById('show-movie-id').value;
+      const theatreId = document.getElementById('show-theatre-id').value;
+      const startTime = document.getElementById('show-start-time').value;
+      const endTime   = document.getElementById('show-end-time').value;
+      const seats     = parseInt(document.getElementById('show-seats').value);
+
+      if (!movieId)   { showToast('Please select a movie.',   'warning'); return; }
+      if (!theatreId) { showToast('Please select a theatre.', 'warning'); return; }
+      if (!startTime) { showToast('Please set a start time.', 'warning'); return; }
+      if (!endTime)   { showToast('Please set an end time.',  'warning'); return; }
+      if (!seats || seats < 1) { showToast('Please enter available seats.', 'warning'); return; }
+
+      const payload = {
+        movieId:        parseInt(movieId),
+        theatreId:      parseInt(theatreId),
+        startTime:      startTime,   // "2026-05-12T18:00" → backend accepts LocalDateTime
+        endTime:        endTime,
+        availableSeats: seats,
+      };
+
+      const btn = document.getElementById('show-save-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        await createShow(payload);
+        showToast('Show created successfully! 🎭', 'success');
+        closeModal('show-modal');
+        loadShowsTable();
+        loadDashboard();
+      } catch (err) {
+        showToast('Failed to save show: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Show';
+      }
+    }
+
+    // ── Dashboard ─────────────────────────────────────────────
+    async function loadDashboard() {
+      try {
+        const [movies, theatres, bookings, users] = await Promise.allSettled([
+          getMovies(), getTheatres(), getBookings(), getUsers()
+        ]);
+
+        document.getElementById('stat-movies').textContent   = movies.status   === 'fulfilled' ? movies.value.length   : '—';
+        document.getElementById('stat-theatres').textContent = theatres.status === 'fulfilled' ? theatres.value.length : '—';
+        document.getElementById('stat-bookings').textContent = bookings.status === 'fulfilled' ? bookings.value.length : '—';
+        document.getElementById('stat-users').textContent    = users.status    === 'fulfilled' ? users.value.length    : '—';      } catch (err) {
+        showToast('Failed to load dashboard stats', 'error');
+      }
+    }
+
+    // ── Movies CRUD ───────────────────────────────────────────
+    async function loadMoviesTable() {
+      const tbody = document.getElementById('movies-tbody');
+      tbody.innerHTML = '<tr><td colspan="6" class="table-empty">Loading...</td></tr>';
+      try {
+        const movies = await getMovies();
+        if (!movies || movies.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No movies found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = movies.map(m => `
+          <tr>
+            <td class="text-muted">${m.id}</td>
+            <td><strong>${m.title || '—'}</strong></td>
+            <td>${m.genre || '—'}</td>
+            <td>${m.durationMinutes ? m.durationMinutes + ' min' : '—'}</td>
+            <td class="text-muted" style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.description || '—'}</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-edit" onclick="editMovie(${m.id}, '${esc(m.title)}', '${esc(m.genre)}', ${m.durationMinutes||0}, '${esc(m.description)}')">✏️ Edit</button>
+                <button class="btn-delete" onclick="confirmDelete('movie', ${m.id}, '${esc(m.title)}')">🗑️ Delete</button>
+              </div>
+            </td>
+          </tr>`).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="table-empty">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    function openMovieModal(isEdit = false) {
+      document.getElementById('movie-modal-title').textContent = isEdit ? 'Edit Movie' : 'Add Movie';
+      document.getElementById('movie-save-btn').textContent    = isEdit ? 'Update Movie' : 'Save Movie';
+      if (!isEdit) {
+        document.getElementById('movie-id').value          = '';
+        document.getElementById('movie-title').value       = '';
+        document.getElementById('movie-genre').value       = '';
+        document.getElementById('movie-duration').value    = '';
+        document.getElementById('movie-description').value = '';
+        document.getElementById('movie-image').value       = '';
+        document.getElementById('movie-language').value    = 'English';
+        document.getElementById('movie-rating').value      = '';
+      }
+      document.getElementById('movie-modal').classList.add('open');
+    }
+
+    function editMovie(id, title, genre, duration, description) {
+      document.getElementById('movie-id').value          = id;
+      document.getElementById('movie-title').value       = title;
+      document.getElementById('movie-genre').value       = genre;
+      document.getElementById('movie-duration').value    = duration;
+      document.getElementById('movie-description').value = description;
+      openMovieModal(true);
+    }
+
+    async function saveMovie(e) {
+      e.preventDefault();
+      const id          = document.getElementById('movie-id').value;
+      const title       = document.getElementById('movie-title').value.trim();
+      const genre       = document.getElementById('movie-genre').value.trim();
+      const duration    = parseInt(document.getElementById('movie-duration').value) || null;
+      const description = document.getElementById('movie-description').value.trim();
+      const imageUrl    = document.getElementById('movie-image').value.trim();
+      const language    = document.getElementById('movie-language').value;
+      const rating      = document.getElementById('movie-rating').value.trim();
+
+      if (!title) { showToast('Title is required.', 'warning'); return; }
+
+      const payload = { title, genre, durationMinutes: duration, description, imageUrl, language, rating };      const btn = document.getElementById('movie-save-btn');
+      btn.disabled = true;
+
+      try {
+        if (id) {
+          await updateMovie(id, payload);
+          showToast('Movie updated successfully!', 'success');
+        } else {
+          await createMovie(payload);
+          showToast('Movie created successfully!', 'success');
+        }
+        closeModal('movie-modal');
+        loadMoviesTable();
+        loadDashboard();
+      } catch (err) {
+        showToast('Failed to save movie: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ── Theatres CRUD ─────────────────────────────────────────
+    async function loadTheatresTable() {
+      const tbody = document.getElementById('theatres-tbody');
+      tbody.innerHTML = '<tr><td colspan="5" class="table-empty">Loading...</td></tr>';
+      try {
+        const theatres = await getTheatres();
+        if (!theatres || theatres.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No theatres found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = theatres.map(t => `
+          <tr>
+            <td class="text-muted">${t.id}</td>
+            <td><strong>${t.name || '—'}</strong></td>
+            <td class="text-muted">${t.address || '—'}</td>
+            <td>${t.totalSeats || '—'}</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-edit" onclick="editTheatre(${t.id}, '${esc(t.name)}', '${esc(t.address)}', ${t.totalSeats||0})">✏️ Edit</button>
+                <button class="btn-delete" onclick="confirmDelete('theatre', ${t.id}, '${esc(t.name)}')">🗑️ Delete</button>
+              </div>
+            </td>
+          </tr>`).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="table-empty">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    function openTheatreModal(isEdit = false) {
+      document.getElementById('theatre-modal-title').textContent = isEdit ? 'Edit Theatre' : 'Add Theatre';
+      document.getElementById('theatre-save-btn').textContent    = isEdit ? 'Update Theatre' : 'Save Theatre';
+      if (!isEdit) {
+        document.getElementById('theatre-id').value      = '';
+        document.getElementById('theatre-name').value    = '';
+        document.getElementById('theatre-address').value = '';
+        document.getElementById('theatre-seats').value   = '';
+      }
+      document.getElementById('theatre-modal').classList.add('open');
+    }
+
+    function editTheatre(id, name, address, seats) {
+      document.getElementById('theatre-id').value      = id;
+      document.getElementById('theatre-name').value    = name;
+      document.getElementById('theatre-address').value = address;
+      document.getElementById('theatre-seats').value   = seats;
+      openTheatreModal(true);
+    }
+
+    async function saveTheatre(e) {
+      e.preventDefault();
+      const id      = document.getElementById('theatre-id').value;
+      const name    = document.getElementById('theatre-name').value.trim();
+      const address = document.getElementById('theatre-address').value.trim();
+      const seats   = parseInt(document.getElementById('theatre-seats').value) || null;
+
+      if (!name) { showToast('Name is required.', 'warning'); return; }
+
+      const payload = { name, address, totalSeats: seats };
+      const btn = document.getElementById('theatre-save-btn');
+      btn.disabled = true;
+
+      try {
+        if (id) {
+          await updateTheatre(id, payload);
+          showToast('Theatre updated successfully!', 'success');
+        } else {
+          await createTheatre(payload);
+          showToast('Theatre created successfully!', 'success');
+        }
+        closeModal('theatre-modal');
+        loadTheatresTable();
+        loadDashboard();
+      } catch (err) {
+        showToast('Failed to save theatre: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ── Bookings Table ────────────────────────────────────────
+    async function loadBookingsTable() {
+      const tbody = document.getElementById('bookings-tbody');
+      tbody.innerHTML = '<tr><td colspan="6" class="table-empty">Loading...</td></tr>';
+      try {
+        const bookings = await getBookings();
+        if (!bookings || bookings.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No bookings found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = bookings.map(b => `
+          <tr>
+            <td class="text-muted">${b.id}</td>
+            <td style="font-family:monospace; color:var(--secondary);">${b.bookingReference || '—'}</td>
+            <td>${b.showId || (b.show ? b.show.id : '—')}</td>
+            <td>${b.userId || (b.user ? b.user.id : '—')}</td>
+            <td>${b.seatCount || '—'}</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-delete" onclick="confirmDelete('booking', ${b.id}, 'Booking #${b.id}')">🗑️ Delete</button>
+              </div>
+            </td>
+          </tr>`).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="table-empty">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    // ── Users Table ───────────────────────────────────────────
+    async function loadUsersTable() {
+      const tbody = document.getElementById('users-tbody');
+      tbody.innerHTML = '<tr><td colspan="4" class="table-empty">Loading...</td></tr>';
+      try {
+        const users = await getUsers();
+        if (!users || users.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="table-empty">No users found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = users.map(u => `
+          <tr>
+            <td class="text-muted">${u.id}</td>
+            <td><strong>${u.username || '—'}</strong></td>
+            <td>
+              <span class="badge ${u.role === 'ADMIN' || u.role === 'ROLE_ADMIN' ? 'badge-warning' : 'badge-info'}">
+                ${u.role || 'USER'}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-delete" onclick="confirmDelete('user', ${u.id}, '${esc(u.username)}')">🗑️ Delete</button>
+              </div>
+            </td>
+          </tr>`).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="4" class="table-empty">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    // ── Delete Confirmation ───────────────────────────────────
+    let pendingDelete = null;
+
+    function confirmDelete(type, id, name) {
+      pendingDelete = { type, id };
+      document.getElementById('confirm-msg').textContent =
+        `Are you sure you want to delete "${name}"? This action cannot be undone.`;
+      document.getElementById('confirm-modal').classList.add('open');
+
+      document.getElementById('confirm-delete-btn').onclick = async () => {
+        closeModal('confirm-modal');
+        await performDelete(type, id);
+      };
+    }
+
+    async function performDelete(type, id) {
+      showSpinner();
+      try {
+        if (type === 'movie')   { await deleteMovie(id);   loadMoviesTable();   }
+        if (type === 'theatre') { await deleteTheatre(id); loadTheatresTable(); }
+        if (type === 'show')    { await deleteShow(id);    loadShowsTable();    }
+        if (type === 'user')    { await deleteUser(id);    loadUsersTable();    }
+        if (type === 'booking') {
+          await fetchAPI(`/api/bookings/${id}`, 'DELETE');
+          loadBookingsTable();
+        }
+        showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} deleted successfully.`, 'success');
+        loadDashboard();
+      } catch (err) {
+        showToast('Delete failed: ' + err.message, 'error');
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // ── Modal Helpers ─────────────────────────────────────────
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // Close modal on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('open');
+      });
+    });
+
+    // ── Table Search Filter ───────────────────────────────────
+    function filterTable(tableId, query) {
+      const table = document.getElementById(tableId);
+      if (!table) return;
+      const rows = table.querySelectorAll('tbody tr');
+      const q = query.toLowerCase();
+      rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    // ── Escape helper for inline onclick strings ──────────────
+    function esc(str) {
+      return (str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+  </script>
+
+</body>
+</html>

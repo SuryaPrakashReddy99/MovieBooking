@@ -1,0 +1,485 @@
+/* ============================================================
+   booking.css - Seat selection, booking, payment, confirmation
+   ============================================================ */
+
+/* ── Booking Page Layout ────────────────────────────────────── */
+.booking-page {
+  padding: 2rem 1.5rem;
+  min-height: calc(100vh - 64px);
+}
+
+.booking-page .container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ── Show Info Card ─────────────────────────────────────────── */
+.show-detail-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.show-movie-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+
+.show-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.8rem;
+}
+
+.show-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.show-meta-item .label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.show-meta-item span:last-child {
+  font-size: 0.95rem;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ── Booking Layout: Seat Map + Sidebar ─────────────────────── */
+.booking-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* ── Seat Map ───────────────────────────────────────────────── */
+.seat-map-container {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+}
+
+.seat-map-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--text);
+}
+
+/* Screen indicator */
+.screen-indicator {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.screen-bar {
+  height: 6px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+  border-radius: 3px;
+  margin-bottom: 0.5rem;
+  box-shadow: 0 4px 20px rgba(255,255,255,0.2);
+}
+
+.screen-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* Legend */
+.seat-legend {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.seat-demo {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.seat-demo.available { background: var(--dark-3); border: 1px solid #555; }
+.seat-demo.selected  { background: var(--primary); }
+.seat-demo.booked    { background: #444; }
+
+/* Seats Grid */
+.seats-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.row-label {
+  width: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Individual Seat Button */
+.seat {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px 6px 4px 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* Seat states */
+.seat.available {
+  background: var(--dark-3);
+  border: 1px solid #555;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.seat.available:hover {
+  background: rgba(229,9,20,0.3);
+  border-color: var(--primary);
+  color: var(--text);
+  transform: scale(1.15);
+}
+
+.seat.selected {
+  background: var(--primary);
+  border: 1px solid var(--primary-dark);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(229,9,20,0.5);
+  transform: scale(1.05);
+}
+
+.seat.selected:hover {
+  background: var(--primary-dark);
+  transform: scale(1.1);
+}
+
+.seat.booked {
+  background: #333;
+  border: 1px solid #444;
+  color: #555;
+  cursor: not-allowed;
+}
+
+.seat:disabled {
+  cursor: not-allowed;
+}
+
+/* Aisle gap after seat 5 */
+.seat-row .seat:nth-child(7) {
+  margin-left: 0.8rem;
+}
+
+/* ── Booking Summary Sidebar ────────────────────────────────── */
+.booking-sidebar {
+  position: sticky;
+  top: 80px;
+}
+
+.summary-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+
+.summary-card h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1.2rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.selected-seats-list {
+  list-style: none;
+  margin-bottom: 1rem;
+  max-height: 200px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.no-seats {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.seat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+  padding: 0.3rem 0;
+}
+
+.seat-tag {
+  background: rgba(229,9,20,0.15);
+  color: var(--primary);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0;
+  font-size: 0.9rem;
+}
+
+.summary-row span:first-child { color: var(--text-muted); }
+.summary-row strong { color: var(--text); }
+
+.summary-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0.8rem 0;
+}
+
+.total-row {
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding-top: 0.6rem;
+}
+
+.total-row span:first-child { color: var(--text); }
+.total-row strong { color: var(--secondary); font-size: 1.2rem; }
+
+.proceed-btn {
+  width: 100%;
+  margin-top: 1.2rem;
+  padding: 0.9rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* ── Payment Page ───────────────────────────────────────────── */
+.payment-page {
+  padding: 2rem 1.5rem;
+  min-height: calc(100vh - 64px);
+}
+
+.payment-page .container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.payment-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 2rem;
+  align-items: start;
+}
+
+.payment-form-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+}
+
+.payment-form-card h2 {
+  font-size: 1.3rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Payment Tabs */
+.payment-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.payment-tab {
+  flex: 1;
+  padding: 0.7rem 1rem;
+  background: var(--dark-3);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+}
+
+.payment-tab:hover { background: var(--dark-2); color: var(--text); }
+
+.payment-tab.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Card input row */
+.card-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.pay-btn {
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 1rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* ── Confirmation Page ──────────────────────────────────────── */
+.confirmation-page {
+  padding: 3rem 1.5rem;
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirmation-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 3rem 2.5rem;
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.success-animation {
+  margin-bottom: 1.5rem;
+}
+
+.checkmark-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(76,175,80,0.15);
+  border: 3px solid var(--success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  font-size: 2.5rem;
+  animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.confirmation-title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--success);
+  margin-bottom: 0.5rem;
+}
+
+.confirmation-subtitle {
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+}
+
+.booking-details {
+  background: var(--dark-3);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  text-align: left;
+  margin-bottom: 2rem;
+}
+
+.booking-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.booking-detail-row:last-child { border-bottom: none; }
+
+.booking-detail-row .detail-label { color: var(--text-muted); }
+.booking-detail-row .detail-value { color: var(--text); font-weight: 600; }
+.booking-detail-row .detail-value.booking-id { color: var(--secondary); font-family: monospace; }
+.booking-detail-row .detail-value.amount { color: var(--success); font-size: 1.05rem; }
+
+.confirmation-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .booking-layout { grid-template-columns: 1fr; }
+  .booking-sidebar { position: static; }
+  .payment-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .seat { width: 28px; height: 28px; font-size: 0.65rem; }
+  .seat-map-container { padding: 1.2rem; }
+  .card-row { grid-template-columns: 1fr; }
+  .confirmation-card { padding: 2rem 1.5rem; }
+}
+
+@media (max-width: 480px) {
+  .seat { width: 24px; height: 24px; font-size: 0.6rem; border-radius: 4px; }
+  .row-label { width: 16px; font-size: 0.7rem; }
+  .seat-row { gap: 0.3rem; }
+}

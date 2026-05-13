@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theatres - BookMyShow</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/movies.css" />
+  <style>
+    /* ── Theatre card shows panel ─────────────────────────── */
+    .theatre-card { transition: var(--transition); }
+
+    .shows-panel {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    .shows-panel.open { display: block; }
+
+    .shows-panel h4 {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.8rem;
+    }
+
+    .show-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      gap: 0.5rem;
+    }
+    .show-row:last-child { border-bottom: none; }
+
+    .show-row-info { display: flex; flex-direction: column; gap: 0.2rem; }
+    .show-row-movie { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+    .show-row-time  { font-size: 0.8rem;  color: var(--text-muted); }
+    .show-row-seats { font-size: 0.8rem;  color: var(--success); font-weight: 600; }
+    .show-row-seats.low  { color: var(--warning); }
+    .show-row-seats.sold { color: var(--primary); }
+
+    .view-shows-btn {
+      width: 100%;
+      margin-top: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .view-shows-btn .arrow {
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+    .view-shows-btn.open .arrow { transform: rotate(180deg); }
+
+    .shows-loading {
+      text-align: center;
+      padding: 1rem 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .no-shows-msg {
+      text-align: center;
+      padding: 1rem 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div id="navbar-container"></div>
+
+  <!-- ── Page Header ───────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="container">
+      <h1>🏛️ Theatres</h1>
+      <p>Find theatres near you and explore available shows</p>
+    </div>
+  </div>
+
+  <!-- ── Filter Bar ────────────────────────────────────────── -->
+  <div class="filter-bar">
+    <div class="container">
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="theatre-search"
+          class="search-input"
+          placeholder="Search theatres by name or address..."
+        />
+      </div>
+      <span class="filter-count" id="theatre-count"></span>
+    </div>
+  </div>
+
+  <!-- ── Theatres Grid ─────────────────────────────────────── -->
+  <div class="movies-section">
+    <div class="container">
+      <div id="theatres-grid" class="theatres-grid">
+        <div class="no-results"><p>Loading theatres...</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Footer ────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="../index.html" class="nav-logo">🎬 BookMyShow</a>
+        <p>Your one-stop destination for movie ticket booking.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="movies.html">Movies</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 BookMyShow. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    /* ── State ─────────────────────────────────────────────── */
+    let allTheatres = [];
+
+    /* ── Boot ──────────────────────────────────────────────── */
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadTheatres();
+      setupSearch();
+    });
+
+    /* ── Load theatres from API ────────────────────────────── */
+    async function loadTheatres() {
+      showSpinner();
+      try {
+        allTheatres = await getTheatres();
+        renderTheatres(allTheatres);
+      } catch (err) {
+        showToast('Failed to load theatres: ' + err.message, 'error');
+        document.getElementById('theatres-grid').innerHTML =
+          `<div class="no-results">
+             <p>⚠️ Could not load theatres.</p>
+             <p style="font-size:0.85rem;margin-top:0.5rem;">Make sure the backend is running at <strong>http://localhost:8080</strong></p>
+           </div>`;
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    /* ── Render theatre cards ──────────────────────────────── */
+    function renderTheatres(theatres) {
+      const grid  = document.getElementById('theatres-grid');
+      const count = document.getElementById('theatre-count');
+
+      if (!theatres || theatres.length === 0) {
+        grid.innerHTML = `<div class="no-results"><p>🏛️ No theatres found.</p></div>`;
+        if (count) count.textContent = '';
+        return;
+      }
+
+      if (count) {
+        count.textContent = `${theatres.length} theatre${theatres.length !== 1 ? 's' : ''} found`;
+      }
+
+      grid.innerHTML = theatres.map(t => `
+        <div class="theatre-card" id="card-${t.id}">
+          <div class="theatre-icon">🏛️</div>
+          <h3 class="theatre-name">${t.name || 'Unknown Theatre'}</h3>
+          <p class="theatre-address">📍 ${t.address || 'Address not available'}</p>
+          <p class="theatre-seats">💺 ${t.totalSeats || 'N/A'} total seats</p>
+
+          <!-- View Shows toggle button -->
+          <button
+            class="btn btn-primary btn-sm view-shows-btn"
+            id="btn-${t.id}"
+            onclick="toggleShows(${t.id})"
+          >
+            View Shows <span class="arrow">▼</span>
+          </button>
+
+          <!-- Shows panel (hidden by default) -->
+          <div class="shows-panel" id="panel-${t.id}">
+            <h4>🎬 Available Shows</h4>
+            <div id="shows-list-${t.id}">
+              <p class="shows-loading">Loading shows...</p>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    /* ── Toggle shows panel for a theatre ─────────────────── */
+    async function toggleShows(theatreId) {
+      const panel = document.getElementById(`panel-${theatreId}`);
+      const btn   = document.getElementById(`btn-${theatreId}`);
+
+      if (!panel || !btn) return;
+
+      const isOpen = panel.classList.contains('open');
+
+      if (isOpen) {
+        // Close it
+        panel.classList.remove('open');
+        btn.classList.remove('open');
+        return;
+      }
+
+      // Open it and load shows if not already loaded
+      panel.classList.add('open');
+      btn.classList.add('open');
+
+      const listDiv = document.getElementById(`shows-list-${theatreId}`);
+
+      // Only fetch if not already loaded (check for sentinel)
+      if (listDiv.dataset.loaded === 'true') return;
+
+      listDiv.innerHTML = '<p class="shows-loading">⏳ Loading shows...</p>';
+
+      try {
+        const shows = await getShowsByTheatre(theatreId);
+        listDiv.dataset.loaded = 'true';
+
+        if (!shows || shows.length === 0) {
+          listDiv.innerHTML = `
+            <div class="no-shows-msg">
+              <p>😔 No shows available for this theatre.</p>
+              <p style="margin-top:0.4rem;font-size:0.8rem;">
+                Ask an admin to add shows via the
+                <a href="admin.html" style="color:var(--primary);">Admin Panel</a>.
+              </p>
+            </div>`;
+          return;
+        }
+
+        listDiv.innerHTML = shows.map(show => {
+          // movie and theatre are EAGER-loaded so they come back in JSON
+          const movieTitle = show.movie   ? show.movie.title   : 'Unknown Movie';
+          const startTime  = formatDate(show.startTime);
+          const endTime    = formatDate(show.endTime);
+          const avail      = (show.availableSeats !== undefined && show.availableSeats !== null)
+                             ? show.availableSeats : '?';
+
+          let seatsClass = 'show-row-seats';
+          let seatsLabel = `💺 ${avail} seats available`;
+          if (avail === 0)      { seatsClass += ' sold'; seatsLabel = '❌ Sold Out'; }
+          else if (avail <= 10) { seatsClass += ' low';  seatsLabel = `⚠️ Only ${avail} seats left!`; }
+
+          const bookBtn = (avail === 0 || avail === '?')
+            ? `<span class="badge badge-error" style="white-space:nowrap;">Sold Out</span>`
+            : `<a href="booking.html?showId=${show.id}" class="btn btn-primary btn-sm" style="white-space:nowrap;">
+                 🎟️ Book Now
+               </a>`;
+
+          return `
+            <div class="show-row">
+              <div class="show-row-info">
+                <span class="show-row-movie">🎬 ${movieTitle}</span>
+                <span class="show-row-time">🕐 ${startTime}</span>
+                <span class="show-row-time">🏁 Ends: ${endTime}</span>
+                <span class="${seatsClass}">${seatsLabel}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem;">
+                <span style="font-size:1rem;font-weight:700;color:var(--secondary);">₹200</span>
+                ${bookBtn}
+              </div>
+            </div>`;
+        }).join('');
+
+      } catch (err) {
+        listDiv.dataset.loaded = 'false'; // allow retry
+        listDiv.innerHTML = `
+          <div class="no-shows-msg" style="color:var(--primary);">
+            ⚠️ Failed to load shows: ${err.message}
+          </div>`;
+      }
+    }
+
+    /* ── Search filter ─────────────────────────────────────── */
+    function setupSearch() {
+      const input = document.getElementById('theatre-search');
+      if (!input) return;
+      input.addEventListener('input', () => {
+        const q = input.value.toLowerCase().trim();
+        const filtered = allTheatres.filter(t =>
+          (t.name    || '').toLowerCase().includes(q) ||
+          (t.address || '').toLowerCase().includes(q)
+        );
+        renderTheatres(filtered);
+      });
+    }
+  </script>
+
+</body>
+</html>

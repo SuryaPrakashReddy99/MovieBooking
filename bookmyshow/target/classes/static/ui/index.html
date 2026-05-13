@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookMyShow - Book Movie Tickets Online</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/movies.css" />
+</head>
+<body>
+
+  <!-- Navbar injected by app.js -->
+  <div id="navbar-container"></div>
+
+  <!-- ── Hero Section ─────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">Book Your Movie Tickets</h1>
+      <p class="hero-subtitle">Discover the latest movies, find shows near you, and book your seats in seconds.</p>
+      <div class="hero-search">
+        <input type="text" id="hero-search" placeholder="Search for movies, theatres..." class="form-input" />
+        <button class="btn btn-primary" onclick="heroSearch()">🔍 Search</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Now Showing ──────────────────────────────────────── -->
+  <section class="section" style="padding: 3rem 1.5rem;">
+    <div class="container">
+      <h2 class="section-title">🎬 Now Showing</h2>
+      <div id="now-showing-grid" class="movies-grid">
+        <!-- Loaded dynamically -->
+        <div class="no-results"><p>Loading movies...</p></div>
+      </div>
+      <div style="text-align:center; margin-top:2rem;">
+        <a href="pages/movies.html" class="btn btn-outline">View All Movies →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Upcoming Movies (static placeholders) ────────────── -->
+  <section class="section" style="padding: 2rem 1.5rem 4rem; background: var(--dark-2);">
+    <div class="container">
+      <h2 class="section-title">🔜 Coming Soon</h2>
+      <div class="movies-grid" id="upcoming-grid">
+        <!-- Static placeholder cards -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Why BookMyShow ────────────────────────────────────── -->
+  <section class="section" style="padding: 4rem 1.5rem;">
+    <div class="container">
+      <h2 class="section-title" style="text-align:center; display:block;">Why BookMyShow?</h2>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1.5rem; margin-top:2.5rem;">
+        <div class="card" style="text-align:center;">
+          <div style="font-size:2.5rem; margin-bottom:1rem;">🎟️</div>
+          <h3>Easy Booking</h3>
+          <p style="margin-top:0.5rem; font-size:0.9rem;">Book tickets in under 2 minutes with our streamlined checkout.</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:2.5rem; margin-bottom:1rem;">💺</div>
+          <h3>Seat Selection</h3>
+          <p style="margin-top:0.5rem; font-size:0.9rem;">Choose your preferred seats with our interactive seat map.</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:2.5rem; margin-bottom:1rem;">🔒</div>
+          <h3>Secure Payments</h3>
+          <p style="margin-top:0.5rem; font-size:0.9rem;">Pay safely with Card or UPI. Your data is always protected.</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:2.5rem; margin-bottom:1rem;">📱</div>
+          <h3>Instant Confirmation</h3>
+          <p style="margin-top:0.5rem; font-size:0.9rem;">Get your booking confirmation instantly after payment.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo">🎬 BookMyShow</a>
+        <p>Your one-stop destination for movie ticket booking. Discover, book, and enjoy!</p>
+      </div>
+      <div class="footer-col">
+        <h4>Movies</h4>
+        <ul>
+          <li><a href="pages/movies.html">Now Showing</a></li>
+          <li><a href="pages/movies.html">Coming Soon</a></li>
+          <li><a href="pages/movies.html">Top Rated</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Theatres</h4>
+        <ul>
+          <li><a href="pages/theatres.html">All Theatres</a></li>
+          <li><a href="pages/theatres.html">Near Me</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <ul>
+          <li><a href="pages/login.html">Login</a></li>
+          <li><a href="pages/register.html">Register</a></li>
+          <li><a href="pages/admin.html">Admin Panel</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 BookMyShow. All rights reserved.</p>
+      <p>Made with ❤️ for movie lovers</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/movies.js"></script>
+  <script>
+    // ── Hero search redirect ──────────────────────────────────
+    function heroSearch() {
+      const q = document.getElementById('hero-search').value.trim();
+      if (q) {
+        window.location.href = `pages/movies.html?search=${encodeURIComponent(q)}`;
+      } else {
+        window.location.href = 'pages/movies.html';
+      }
+    }
+
+    document.getElementById('hero-search').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') heroSearch();
+    });
+
+    // ── Load Now Showing movies ───────────────────────────────
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const movies = await getMovies();
+        const grid   = document.getElementById('now-showing-grid');
+        if (!movies || movies.length === 0) {
+          grid.innerHTML = `<div class="no-results"><p>No movies available right now.</p></div>`;
+          return;
+        }
+        // Show first 8 movies
+        const display = movies.slice(0, 8);
+        grid.innerHTML = display.map(movie => {
+          const colors = ['#1a1a4e','#2d1b69','#0d3b66','#1b4332','#3d0000','#1a0533','#0a3d62','#2c003e'];
+          const ci = (movie.title || '').charCodeAt(0) % colors.length;
+          const bg = colors[ci];
+          const initials = (movie.title || 'M').substring(0, 2).toUpperCase();
+          const duration = movie.durationMinutes
+            ? `${Math.floor(movie.durationMinutes/60)}h ${movie.durationMinutes%60}m` : 'N/A';
+          return `
+            <div class="movie-card">
+              <div class="movie-poster" style="background:${bg};">
+                <span class="poster-initials">${initials}</span>
+                <div class="movie-overlay">
+                  <p class="movie-desc">${movie.description || 'No description available.'}</p>
+                  <a href="pages/movie-details.html?id=${movie.id}" class="btn btn-primary btn-sm">View Details</a>
+                </div>
+              </div>
+              <div class="movie-info">
+                <span class="movie-genre-badge">${movie.genre || 'General'}</span>
+                <h3 class="movie-title">${movie.title || 'Untitled'}</h3>
+                <div class="movie-meta">
+                  <span class="movie-duration">⏱ ${duration}</span>
+                  <span class="movie-rating">⭐ 8.${(movie.id % 9)+1}</span>
+                </div>
+                <a href="pages/movie-details.html?id=${movie.id}" class="btn btn-primary book-btn">Book Now</a>
+              </div>
+            </div>`;
+        }).join('');
+      } catch (err) {
+        document.getElementById('now-showing-grid').innerHTML =
+          `<div class="no-results"><p>Could not load movies. Make sure the backend is running.</p></div>`;
+      }
+
+      // ── Upcoming (static placeholders) ─────────────────────
+      const upcoming = [
+        { title: 'Galactic Wars', genre: 'Sci-Fi',   duration: '2h 30m', rating: '9.1' },
+        { title: 'The Last Stand', genre: 'Action',  duration: '2h 10m', rating: '8.7' },
+        { title: 'Midnight Bloom', genre: 'Romance', duration: '1h 55m', rating: '8.3' },
+        { title: 'Shadow Protocol', genre: 'Thriller', duration: '2h 05m', rating: '8.9' },
+      ];
+      const upcomingColors = ['#0a3d62','#2c003e','#1b4332','#3d0000'];
+      document.getElementById('upcoming-grid').innerHTML = upcoming.map((m, i) => `
+        <div class="movie-card">
+          <div class="movie-poster" style="background:${upcomingColors[i]};">
+            <span class="poster-initials">${m.title.substring(0,2).toUpperCase()}</span>
+            <div class="movie-overlay">
+              <p class="movie-desc">Coming soon to theatres near you!</p>
+              <span class="btn btn-outline btn-sm" style="cursor:default;">Coming Soon</span>
+            </div>
+          </div>
+          <div class="movie-info">
+            <span class="movie-genre-badge">${m.genre}</span>
+            <h3 class="movie-title">${m.title}</h3>
+            <div class="movie-meta">
+              <span class="movie-duration">⏱ ${m.duration}</span>
+              <span class="movie-rating">⭐ ${m.rating}</span>
+            </div>
+            <button class="btn btn-secondary book-btn" disabled>Notify Me</button>
+          </div>
+        </div>`).join('');
+    });
+  </script>
+</body>
+</html>
